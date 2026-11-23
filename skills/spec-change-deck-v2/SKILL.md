@@ -1,5 +1,5 @@
 ---
-name: spec-change-deck
+name: spec-change-deck-v2
 description: Webアプリの仕様変更を説明するPowerPoint（現状の課題→対応案→AS-IS/TO-BE）を、変更の種類に合ったレイアウトを選んで作る。材料のヒアリング、章立て（短・中・長）のMarkdown出力、カラー等の全体イメージ指定を経て.pptxを生成する。
 ---
 
