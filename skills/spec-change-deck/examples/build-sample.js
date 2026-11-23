@@ -1,0 +1,24 @@
+const { createDeck } = require("../scripts/deck-kit.js");
+const fs = require("fs");
+const D = createDeck(JSON.parse(fs.readFileSync(__dirname + "/theme.json", "utf8")));
+D.cover("受注一覧画面の仕様変更について", "検索条件・表示項目・表示件数の見直し", "2026年11月　開発チーム");
+let s = D.content("受注一覧の検索・表示仕様を変更します", { tag: "UI-1" });
+D.pill(s, "現状の課題", 0.6, 1.3, 1.5, "issue"); D.pill(s, "対応案", 3.85, 1.3, 1.3, "navy");
+["顧客名で絞り込めない", "進捗が一覧で分からない", "表示が遅い"].forEach((t, i) => {
+  const y = 1.85 + i * 1.5; D.card(s, 0.6, y, 2.95, 1.3, "issue"); D.marker(s, i + 1, 0.72, y + 0.12);
+  D.text(s, t, 1.15, y + 0.1, 2.3, 1.1, { fontSize: 13 }); D.arrow(s, 3.6, y + 0.45, 0.22, 0.4, "asis");
+  D.card(s, 3.85, y, 2.95, 1.3); D.text(s, "対応 " + (i + 1), 4.0, y + 0.1, 2.7, 1.1, { fontSize: 13, bold: true });
+});
+D.pill(s, "AS-IS", 7.2, 1.3, 1.1, "asis"); const b = D.image(s, null, 7.2, 1.8, 5.5, 2.3, "現行画面");
+D.pill(s, "TO-BE", 7.2, 4.3, 1.1, "tobe"); D.image(s, null, 7.2, 4.8, 5.5, 1.9, "変更後イメージ");
+const p = D.at(b, 0.02, 0.15); D.frame(s, p.x, p.y, 2.8, 0.3); D.marker(s, 1, p.x + 2.7, p.y - 0.15);
+D.section("パターンB　業務フロー", "承認ルートの変更");
+s = D.content("少額申請は部長承認を省略", { tag: "FLW-1" });
+["申請", "課長承認", "部長承認", "経理"].forEach((t, i) => { D.flowBox(s, t, 1.2 + i * 2.6, 2.0, 1.9, 0.8, i == 2 ? "issue" : "normal"); if (i < 3) D.line(s, 3.15 + i * 2.6, 2.4, 0.6, 0); });
+D.flowBox(s, "部長承認", 6.4, 4.0, 1.9, 0.8, "removed");
+s = D.content("変更点一覧", { tag: "UI-3" });
+D.table(s, ["No", "区分", { t: "AS-IS", k: "asis" }, { t: "TO-BE", k: "tobe" }], [["1", { t: "追加", k: "add" }, "受注日のみ", { t: "顧客名を追加", k: "new" }], ["2", { t: "削除", k: "del" }, "CSV出力", { t: "−", k: "ng" }]], { x: 0.6, y: 1.4, w: 12.1, colW: [0.8, 1.2, 5, 5.1] });
+s = D.content("効果：5日→2日", { tag: "FLW-3", lead: "数値は例" });
+D.stat(s, "承認リードタイム", "平均", "5日", "2日", 0.6, 1.8); D.stat(s, "部長承認件数", "月", "300件", "60件", 4.7, 1.8);
+D.bullets(s, ["a", "b"], 0.6, 4.5, 6, 1);
+D.save("sample.pptx").then(() => console.log("saved"));
