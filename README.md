@@ -9,6 +9,7 @@
 | [web-issue-deck](skills/web-issue-deck/SKILL.md) | 画面キャプチャを使った課題説明用PowerPoint資料を作成 |
 | [spec-change-deck](skills/spec-change-deck/SKILL.md) | 仕様変更の課題・対応案・AS-IS/TO-BEを整理したPowerPoint資料を作成 |
 | [spec-change-deck-v2](skills/spec-change-deck-v2/SKILL.md) | テーマ書き込みや生成後の検証・サムネイル確認を含む仕様変更説明資料を作成 |
+| [bug-report-deck](skills/bug-report-deck/SKILL.md) | バグの事象・原因・真因・横展開・再発防止を整理したPowerPoint資料を作成 |
 | [excel-doc-understanding](skills/excel-doc-understanding/SKILL.md) | Excel設計書をレイアウト・書式・値の両面から読み取り、検証済みJSONとレポートに整理 |
 | [pinia-store-state-design](skills/pinia-store-state-design/SKILL.md) | Piniaの画面操作別状態管理を簡潔な設計書に整理 |
 | [pinia-store-state-design-v2](skills/pinia-store-state-design-v2/SKILL.md) | ストア定義・画面操作・参照・状態遷移・テスト状況を含む詳細設計書を作成 |
