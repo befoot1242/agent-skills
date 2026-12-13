@@ -1,0 +1,54 @@
+{
+  "title": "フロントエンド実装ルールの根拠資料（サンプル）",
+  "slug": "sample",
+  "leadRules": "各ルールが、公式ドキュメントのどこに書かれているかを、公式ページのキャプチャで示します。",
+  "sources": [
+    { "match": "https://pinia.vuejs.org/", "name": "Pinia 公式ドキュメント" },
+    { "match": "https://developer.mozilla.org/", "name": "MDN Web Docs" }
+  ],
+  "levels": [
+    { "name": "必須", "desc": "公式が must / cannot などで書き、守らないと動作や品質が壊れるもの。" },
+    { "name": "推奨", "desc": "公式が should / recommended などで勧めているもの。" },
+    { "name": "チーム判断", "desc": "公式が選択を委ねているもの。チームで1つに決めます。" }
+  ],
+  "principles": [
+    { "title": "根拠は公式ドキュメントだけに限ります。", "body": "個人ブログや記事は根拠にしません。" },
+    { "title": "根拠は公式の文そのもので示します。", "body": "日本語の説明は補足です。キャプチャ上の該当の文を枠で囲みます。" }
+  ],
+  "links": [
+    { "label": "ルール集", "href": "../rules.md", "text": "docs/rules.md" }
+  ],
+  "capture": {
+    "contentSelector": ".vp-doc, article, main",
+    "localStorage": { "vitepress-theme-appearance": "light" }
+  },
+  "rules": [
+    {
+      "no": "A-1", "level": "必須",
+      "title": "defineStore() の第1引数の id はアプリ内で一意にする",
+      "summary": "Pinia はこの id でストアを devtools とつなぎます。",
+      "evidence": [
+        {
+          "id": "A-1-a", "url": "https://pinia.vuejs.org/core-concepts/", "anchor": "Defining-a-Store",
+          "highlights": [
+            { "phrase": "it requires a unique name, passed as the first argument", "note": "第1引数に一意の名前が必要であることの根拠" },
+            { "phrase": "is necessary and is used by Pinia to connect the store to the devtools", "note": "id は必須で、devtools との接続に使われることの根拠" }
+          ]
+        }
+      ]
+    },
+    {
+      "no": "B-1", "level": "推奨",
+      "title": "img の alt には画像の内容を簡潔に書き、「画像」やファイル名を書かない",
+      "evidence": [
+        {
+          "id": "B-1-a", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img", "anchor": "authoring_meaningful_alternate_descriptions",
+          "highlights": [
+            { "phrase": "should provide a clear and concise text replacement for the image's content", "note": "alt は画像の内容の簡潔な代替テキストにするべき" },
+            { "phrase": "It should not describe the presence of the image itself or the file name of the image", "note": "画像があること自体やファイル名を書かない" }
+          ]
+        }
+      ]
+    }
+  ]
+}

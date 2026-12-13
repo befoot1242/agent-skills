@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+  main { max-width: 1160px; margin: 0 auto; padding: 40px 24px 80px; }
+  .legend .l-hl::before { border: 2px solid var(--hl); background: var(--hl-fill); }
+  .legend .l-head::before { border: 2px dashed var(--head); }
+  .legend .l-bub::before { border: 1px solid var(--line); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  ul.toc { list-style: none; margin: 0; padding: 0; }
+  ul.toc li { margin: 4px 0; }
+  ul.toc a { color: var(--ink); text-decoration: none; }
+  ul.toc a:hover { text-decoration: underline; }
+  .rule { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin: 28px 0; }
+  .rule header { display: flex; align-items: baseline; flex-wrap: wrap; }
+  .rule h2 { font-size: 19px; margin: 0; flex: 1 1 400px; }
+  .summary { margin: 10px 0 4px; }
+  .evidence { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+  .evhead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .src { font-weight: 700; }
+  .sec { font-size: 14px; }
+  .when { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .shot { position: relative; display: grid; grid-template-columns: minmax(0, 672px) minmax(240px, 1fr); gap: 56px; align-items: start; }
+  .imgwrap { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; }
+  .imgwrap img { display: block; width: 100%; height: auto; }
+  .box { position: absolute; border: 2px solid var(--hl); background: var(--hl-fill); border-radius: 3px; margin: -3px; padding: 3px; box-sizing: content-box; pointer-events: none; }
+  .num, .bnum { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--hl); color: #fff; font-size: 12px; font-weight: 700; }
+  .num { position: absolute; left: -13px; top: -13px; box-shadow: 0 0 0 2px #fff; }
+  .hbox { position: absolute; border: 2px dashed var(--head); border-radius: 4px; margin: -6px -8px; padding: 6px 8px; box-sizing: content-box; pointer-events: none; }
+  .hlabel { position: absolute; right: 0; top: -1px; transform: translateY(-100%); background: var(--head); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px 3px 0 0; white-space: nowrap; }
+  .notes { position: relative; }
+  .bubble { position: absolute; left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--hl); border-radius: 8px; padding: 10px 12px 10px 40px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .bubble::before { content: ""; position: absolute; left: -11px; top: 14px; border: 7px solid transparent; border-right-color: var(--hl); }
+  .bnum { position: absolute; left: 10px; top: 11px; }
+  .bnote { margin: 0; font-weight: 600; font-size: 14px; line-height: 1.6; }
+  .borig { margin: 6px 0 4px; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); }
+  .blink { font-size: 12px; color: var(--head); }
+  .wires path { stroke: var(--hl); }
+  .wires circle { fill: var(--hl); }
+  .wires text { fill: var(--hl); font: 700 11px system-ui, sans-serif; }
+  @media (max-width: 960px) {
+    .shot { grid-template-columns: 1fr; gap: 12px; }
+    .notes { height: auto !important; }
+    .bubble { position: relative; top: auto !important; margin-bottom: 10px; }
+    .bubble::before, .wires { display: none; }
+  }
+  @media print { body { background: #fff; } .rule { break-inside: avoid-page; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="evidence-data" type="application/json">__EVIDENCE_DATA__</script>
+<script>
+/*__COMMON_JS__*/
+
+function evidenceHtml(ev) {
+  const c = CAP.captures[ev.id];
+  const boxes = c.highlights.map((h, i) => h.rects.map((r, j) => `
+        <div class="box" data-n="${i + 1}" style="left:${pct(r.x)};top:${pct(r.y)};width:${pct(r.w)};height:${pct(r.h)}">${j === 0 ? `<span class="num">${i + 1}</span>` : ''}</div>`).join('')).join('');
+  const head = c.headingBox ? `
+        <div class="hbox" style="left:${pct(c.headingBox.x)};top:${pct(c.headingBox.y)};width:${pct(c.headingBox.w)};height:${pct(c.headingBox.h)}"><span class="hlabel">リンク先の見出し</span></div>` : '';
+  const bubbles = ev.highlights.map((h, i) => `
+        <div class="bubble" data-n="${i + 1}">
+          <div class="bnum">${i + 1}</div>
+          <p class="bnote">${esc(h.note)}</p>
+          <p class="borig">${esc(h.phrase)}</p>
+          <a class="blink" href="${esc(textFragment(c.url, h.phrase))}" target="_blank" rel="noopener">元のページのこの文へ</a>
+        </div>`).join('');
+  return `
+    <section class="evidence">
+      <div class="evhead">
+        <div>
+          <div class="src">${esc(sourceName(c.url))}${versionBadge(c.version)}</div>
+          <div class="sec">見出し「${esc(c.heading)}」</div>
+          <a class="url" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>
+        </div>
+        <div class="when">撮影 ${esc(c.capturedAt)}</div>
+      </div>
+      <div class="shot">
+        <div class="imgwrap">
+          <img src="${esc(imgSrc(ev.id + '.png'))}" alt="${esc(c.heading)} の節のキャプチャ" width="${Math.round(c.clip.width)}" height="${Math.round(c.clip.height)}">${head}${boxes}
+        </div>
+        <div class="notes">${bubbles}
+        </div>
+        <svg class="wires" aria-hidden="true"></svg>
+      </div>
+    </section>`;
+}
+
+function render() {
+  const rules = C.rules;
+  const nShots = rules.reduce((n, r) => n + r.evidence.length, 0);
+  const nPages = new Set(rules.flatMap(r => r.evidence.map(ev => ev.url))).size;
+  const vt = versionsText();
+  const toc = rules.map(r => `
+      <li><a href="#rule-${esc(r.no)}"><span class="no">${esc(r.no)}</span>${levelBadge(r.level)}${esc(r.title)}</a></li>`).join('');
+  const cards = rules.map(r => `
+  <article class="rule" id="rule-${esc(r.no)}">
+    <header>
+      <span class="no">${esc(r.no)}</span>
+      ${levelBadge(r.level)}
+      <h2>${esc(r.title)}</h2>
+    </header>
+    ${r.summary ? `<p class="summary">${esc(r.summary)}</p>` : ''}${r.evidence.map(evidenceHtml).join('')}
+  </article>`).join('');
+  document.getElementById('app').innerHTML = `
+  <h1>${esc(C.title)} ルール単位</h1>
+  <p class="lead">${esc(C.leadRules || `各ルールが、根拠となるドキュメントのどこに書かれているかを、ページのキャプチャで示します。${rules.length} 件のルールを収録しています。`)}</p>
+${recordPanel(`
+      <tr><th>対象のページ</th><td>${nPages} ページ、${nShots} 枚のキャプチャ。${vt ? `版の表示は ${vt} でした。` : ''}</td></tr>`)}
+${principlesPanel()}
+  <section class="panel">
+    <h2>図の見方</h2>
+    <div class="legend">
+      <span class="l-hl">赤い枠は、ルールの根拠になる文です</span>
+      <span class="l-head">青い点線は、リンク先の見出しです</span>
+      <span class="l-bub">吹き出しは、枠の番号に対応する説明です</span>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>収録したルール</h2>
+    <ul class="toc">${toc}
+    </ul>
+  </section>
+${cards}
+  ${footerHtml()}`;
+}
+
+// Places each bubble level with its highlight, pushes overlapping bubbles down, and draws a connector line.
+function layout() {
+  const wide = matchMedia('(min-width: 961px)').matches;
+  for (const shot of document.querySelectorAll('.shot')) {
+    const wrap = shot.querySelector('.imgwrap'), notes = shot.querySelector('.notes'), svg = shot.querySelector('.wires');
+    svg.innerHTML = '';
+    if (!wide) continue;
+    const base = shot.getBoundingClientRect();
+    let floor = 0;
+    for (const bubble of notes.querySelectorAll('.bubble')) {
+      const b = wrap.querySelector('.box[data-n="' + bubble.dataset.n + '"]').getBoundingClientRect();
+      const targetY = b.top + b.height / 2 - base.top;
+      const top = Math.max(targetY - 21, floor);
+      bubble.style.top = top + 'px';
+      floor = top + bubble.offsetHeight + 12;
+      // The line starts at the image's right edge so it never crosses the captured text.
+      const x1 = wrap.getBoundingClientRect().right - base.left, y1 = targetY;
+      const x2 = notes.getBoundingClientRect().left - base.left - 11, y2 = top + 21;
+      svg.appendChild(svgEl('path', { d: 'M' + x1 + ' ' + y1 + ' H' + (x1 + 16) + ' L' + x2 + ' ' + y2 }));
+      svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 4 }));
+      const tag = svgEl('text', { x: x1 + 8, y: y1 - 5 });
+      tag.textContent = bubble.dataset.n;
+      svg.appendChild(tag);
+    }
+    notes.style.height = Math.max(floor, wrap.offsetHeight) + 'px';
+  }
+}
+
+render();
+if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+addEventListener('load', layout);
+addEventListener('resize', layout);
+for (const img of document.querySelectorAll('.imgwrap img')) img.addEventListener('load', layout);
+</script>
+</body>
+</html>

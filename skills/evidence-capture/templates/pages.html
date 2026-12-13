@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+  main { max-width: 1320px; margin: 0 auto; padding: 40px 24px 80px; }
+  .legend .l-frame::before { border: 2px dashed var(--ink); }
+  .legend .l-hl::before { border: 2px solid var(--hl); background: var(--hl-fill); }
+  .legend .l-bub::before { border: 1px solid var(--line); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .rchip { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 4px; margin-right: 6px; color: #fff; background: var(--c); font-variant-numeric: tabular-nums; }
+  ul.toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ul.toc a { color: var(--ink); }
+  .tochost { color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .tocrules { margin-top: 2px; }
+  .doc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin: 28px 0; }
+  .dochead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .dochead h2 { font-size: 20px; margin: 2px 0; }
+  .src { font-weight: 700; font-size: 14px; }
+  .when { font-size: 13px; color: var(--muted); text-align: right; }
+  .refs { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 16px 0 20px; }
+  .refslabel { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .refs ul { list-style: none; margin: 0; padding: 0; }
+  .refs li { margin: 4px 0; }
+  .refs a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .refs a:hover { text-decoration: underline; }
+  .refsec { display: block; font-size: 12px; color: var(--muted); margin-left: 2px; }
+  .shot { position: relative; display: grid; grid-template-columns: minmax(0, 880px) minmax(240px, 1fr); gap: 48px; align-items: start; }
+  .imgwrap { position: relative; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .imgwrap img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .frame { position: absolute; border: 2px dashed var(--c); border-radius: 6px; margin: -6px; padding: 4px; box-sizing: content-box; pointer-events: none; }
+  .anchor { position: absolute; scroll-margin-top: 80px; pointer-events: none; }
+  .frame.slot1 .ftag { left: auto; right: -2px; }
+  .frame.slot2 .ftag, .frame.slot3 .ftag { top: auto; bottom: -2px; transform: translateY(100%); border-radius: 0 0 4px 4px; }
+  .frame.slot3 .ftag { left: auto; right: -2px; }
+  .ftag { position: absolute; left: -2px; top: -2px; transform: translateY(-100%); background: var(--c); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 4px 4px 0 0; white-space: nowrap; }
+  .hl { position: absolute; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 2px; margin: -3px; padding: 1px; box-sizing: content-box; pointer-events: none; }
+  .hnum { position: absolute; left: -4px; top: -4px; transform: translate(-100%, -40%); background: var(--c); color: #fff; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 8px; white-space: nowrap; box-shadow: 0 0 0 2px #fff; }
+  .notes { position: relative; }
+  .bubble { position: absolute; left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 6px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .bubble::before { content: ""; position: absolute; left: -11px; top: 7px; border: 7px solid transparent; border-right-color: var(--c); }
+  .bhead { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+  .bnum { font-size: 12px; color: var(--muted); }
+  .bnote { margin: 2px 0; font-weight: 600; font-size: 13px; line-height: 1.5; }
+  .blink { display: inline-block; font-size: 12px; color: var(--head); margin-right: 12px; }
+  @media (max-width: 1100px) {
+    .shot { grid-template-columns: 1fr; gap: 12px; }
+    .notes { height: auto !important; }
+    .bubble { position: relative; top: auto !important; margin-bottom: 10px; }
+    .bubble::before, .wires { display: none; }
+  }
+  @media print { body { background: #fff; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="evidence-data" type="application/json">__EVIDENCE_DATA__</script>
+<script>
+/*__COMMON_JS__*/
+
+const PALETTE = C.palette || ['#d1242f', '#8250df', '#0969da', '#bc4c00', '#1a7f37', '#bf3989', '#0550ae', '#953800'];
+const box = (r, cls, style = '', inner = '', attrs = '') =>
+  `<div class="${cls}"${attrs} style="left:${pct(r.x)};top:${pct(r.y)};width:${pct(r.w)};height:${pct(r.h)};${style}">${inner}</div>`;
+const ruleChip = (r, color = '#57606a') => `<span class="rchip" style="--c:${color}">${esc(r.no)}</span>`;
+
+// Group every cited passage by the full-page image it sits on.
+function collectDocs() {
+  const docs = new Map();
+  for (const rule of C.rules) for (const ev of rule.evidence) {
+    const c = CAP.captures[ev.id];
+    const key = c.pageShot.file;
+    if (!docs.has(key)) docs.set(key, { shot: c.pageShot, url: c.url.split('#')[0], title: c.pageTitle, version: c.version, items: [] });
+    docs.get(key).items.push({ rule, ev, c });
+  }
+  return [...docs.values()].map((d, i) => ({ ...d, id: `doc-${i + 1}` }));
+}
+
+function docHtml(d) {
+  const marks = [], bubbles = [], refs = [];
+  const seq = new Map(); // passage numbers run on per rule across the whole page
+  const items = [...d.items].sort((a, b) => a.c.onPage.clip.y - b.c.onPage.clip.y);
+  // Colors are assigned per page in order of appearance, so rules on the same page never share a color.
+  const colorOf = new Map();
+  for (const { rule } of items) if (!colorOf.has(rule.no)) colorOf.set(rule.no, PALETTE[colorOf.size % PALETTE.length]);
+  // Sections cited by several rules share one frame whose tag lists every rule. Frames starting at almost
+  // the same height put their tags in different corners so the tags never cover each other.
+  const frames = [];
+  const px = v => v * d.shot.h;
+  for (const { rule, ev, c } of items) {
+    const op = c.onPage;
+    marks.push(box({ ...op.clip, h: 0 }, 'anchor', '', '', ` id="mark-${esc(ev.id)}"`));
+    const same = frames.find(f => Math.abs(px(f.clip.y - op.clip.y)) < 2 && Math.abs(px(f.clip.h - op.clip.h)) < 2);
+    if (same) { if (!same.rules.includes(rule)) same.rules.push(rule); continue; }
+    const slot = frames.filter(f => Math.abs(px(f.clip.y - op.clip.y)) < 40).length % 4;
+    frames.push({ clip: op.clip, heading: c.heading, rules: [rule], slot });
+  }
+  for (const f of frames) {
+    const color = f.rules.length > 1 ? '#57606a' : colorOf.get(f.rules[0].no);
+    marks.push(box(f.clip, `frame slot${f.slot}`, `--c:${color}`, `<span class="ftag">${f.rules.map(r => esc(r.no)).join('・')} の根拠　見出し「${esc(f.heading)}」</span>`));
+  }
+  for (const { rule, ev, c } of items) {
+    const color = colorOf.get(rule.no);
+    c.onPage.highlights.forEach((rects, i) => {
+      const key = `${ev.id}-${i}`;
+      const n = (seq.get(rule.no) || 0) + 1;
+      seq.set(rule.no, n);
+      rects.forEach((r, j) => marks.push(box(r, 'hl', `--c:${color}`, j === 0 ? `<span class="hnum">${esc(rule.no)}-${n}</span>` : '', ` data-key="${esc(key)}"`)));
+      const h = ev.highlights[i];
+      bubbles.push({ y: rects[0].y, html: `
+          <div class="bubble" data-key="${esc(key)}" style="--c:${color}" title="${esc(rule.no)} ${esc(rule.title)}">
+            <div class="bhead">${ruleChip(rule, color)}${levelBadge(rule.level)}<span class="bnum">根拠 ${esc(rule.no)}-${n}</span></div>
+            <p class="bnote">${esc(h.note)}</p>
+            <a class="blink" href="${esc(textFragment(c.url, h.phrase))}" target="_blank" rel="noopener">元の文へ</a><a class="blink" href="${esc(D.files.rules)}#rule-${esc(rule.no)}">ルール単位の資料へ</a>
+          </div>` });
+    });
+    refs.push(`
+          <li><a href="#mark-${esc(ev.id)}">${ruleChip(rule, color)}${levelBadge(rule.level)}${esc(rule.title)}</a>
+            <span class="refsec">見出し「${esc(c.heading)}」、ページの上から約 ${Math.round(c.onPage.clip.y * 100)}% の位置</span></li>`);
+  }
+  bubbles.sort((a, b) => a.y - b.y);
+  return `
+  <article class="doc" id="${d.id}">
+    <header class="dochead">
+      <div>
+        <div class="src">${esc(sourceName(d.url))}${versionBadge(d.version)}</div>
+        <h2>${esc(d.title)}</h2>
+        <a class="url" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.url)}</a>
+      </div>
+      <div class="when">撮影 ${esc(d.shot.capturedAt)}<br>${esc(d.shot.w)} × ${esc(d.shot.h)} px</div>
+    </header>
+    <div class="refs">
+      <div class="refslabel">このページを根拠にしているルール</div>
+      <ul>${refs.join('')}
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="imgwrap">
+        <a href="${esc(imgSrc(d.shot.file))}" target="_blank" rel="noopener" title="原寸で開く"><img src="${esc(imgSrc(d.shot.file))}" alt="${esc(d.title)} のページ全体のキャプチャ" width="${d.shot.w}" height="${d.shot.h}" loading="lazy"></a>
+        ${marks.join('\n        ')}
+      </div>
+      <div class="notes">${bubbles.map(b => b.html).join('')}
+      </div>
+      <svg class="wires" aria-hidden="true"></svg>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const docs = collectDocs();
+  const vt = versionsText();
+  const toc = docs.map(d => `
+      <li><a href="#${d.id}"><b>${esc(d.title)}</b></a> <span class="tochost">${esc(sourceName(d.url))}</span>
+        <div class="tocrules">${[...new Map(d.items.map(x => [x.rule.no, x.rule])).values()].map(r => ruleChip(r)).join('')}</div></li>`).join('');
+  document.getElementById('app').innerHTML = `
+  <h1>${esc(C.title)} ドキュメント単位</h1>
+  <p class="lead">${esc(C.leadPages || 'ページごとに、ページ全体のキャプチャを1枚ずつ載せています。各ページの中で、どの部分がどのルールの根拠になっているかを、ルールごとの色の枠で示します。')}</p>
+${recordPanel(`
+      <tr><th>対象のページ</th><td>${docs.length} ページ。各ページの全体を1枚ずつ撮影しました。${vt ? `版の表示は ${vt} でした。` : ''}</td></tr>`)}
+${principlesPanel()}
+  <section class="panel">
+    <h2>図の見方</h2>
+    <div class="legend">
+      <span class="l-frame">点線の枠は、ルールの根拠がある節です。枠の上にルールの番号と見出しを書いています</span>
+      <span class="l-hl">実線の枠は、根拠になる文です。番号は「ルール番号-根拠の番号」です</span>
+      <span class="l-bub">吹き出しに、どのルールの根拠かと説明を書いています</span>
+    </div>
+    <p style="margin:10px 0 0;font-size:14px;color:var(--muted)">枠と吹き出しの色はルールごとに分けています。キャプチャをクリックすると原寸の画像が開きます。</p>
+  </section>
+  <section class="panel">
+    <h2>収録したドキュメント</h2>
+    <ul class="toc">${toc}
+    </ul>
+  </section>
+${docs.map(docHtml).join('')}
+  ${footerHtml()}`;
+}
+
+// Bubbles that would overlap form a cluster centered on the average height of its passages.
+const GAP = 8, ANCHOR = 14;
+function placeBubbles(items) {
+  const clusters = [];
+  for (const it of items) {
+    clusters.push({ items: [it], top: it.y - ANCHOR, height: it.h });
+    for (;;) {
+      const cur = clusters[clusters.length - 1], prev = clusters[clusters.length - 2];
+      if (!prev || prev.top + prev.height + GAP <= cur.top) break;
+      const merged = { items: prev.items.concat(cur.items), height: prev.height + GAP + cur.height };
+      let offset = 0, sum = 0;
+      for (const m of merged.items) { sum += m.y - ANCHOR - offset; offset += m.h + GAP; }
+      merged.top = sum / merged.items.length;
+      clusters.splice(-2, 2, merged);
+    }
+    const last = clusters[clusters.length - 1];
+    if (last.top < 0) last.top = 0;
+  }
+  for (const c of clusters) { let top = c.top; for (const m of c.items) { m.top = top; top += m.h + GAP; } }
+  return clusters.length ? clusters[clusters.length - 1].top + clusters[clusters.length - 1].height : 0;
+}
+function layout() {
+  const wide = matchMedia('(min-width: 1101px)').matches;
+  for (const shot of document.querySelectorAll('.shot')) {
+    const wrap = shot.querySelector('.imgwrap'), notes = shot.querySelector('.notes'), svg = shot.querySelector('.wires');
+    svg.innerHTML = '';
+    if (!wide) continue;
+    const base = shot.getBoundingClientRect();
+    const right = wrap.getBoundingClientRect().right - base.left;
+    const left = notes.getBoundingClientRect().left - base.left - 11;
+    const items = [...notes.querySelectorAll('.bubble')].map(bubble => {
+      const b = wrap.querySelector('.hl[data-key="' + bubble.dataset.key + '"]').getBoundingClientRect();
+      return { bubble, y: b.top + b.height / 2 - base.top, h: bubble.offsetHeight };
+    });
+    const bottom = placeBubbles(items);
+    for (const { bubble, y, top } of items) {
+      bubble.style.top = top + 'px';
+      const color = getComputedStyle(bubble).getPropertyValue('--c');
+      svg.appendChild(svgEl('path', { d: 'M' + right + ' ' + y + ' H' + (right + 16) + ' L' + left + ' ' + (top + ANCHOR) }, color));
+      svg.appendChild(svgEl('circle', { cx: right, cy: y, r: 4 }, color));
+    }
+    notes.style.height = Math.max(bottom, wrap.offsetHeight) + 'px';
+  }
+}
+
+render();
+if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+addEventListener('load', layout);
+addEventListener('resize', layout);
+for (const img of document.querySelectorAll('.imgwrap img')) img.addEventListener('load', layout);
+</script>
+</body>
+</html>

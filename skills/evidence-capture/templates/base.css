@@ -1,0 +1,28 @@
+  :root {
+    --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --bg: #f6f8fa; --card: #fff;
+    --hl: #d1242f; --hl-fill: rgba(209, 36, 47, .08); --head: #0969da;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.7 system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+  .panel h2 { font-size: 18px; margin: 0 0 12px; }
+  table.meta { border-collapse: collapse; width: 100%; }
+  table.meta th { text-align: left; white-space: nowrap; color: var(--muted); font-weight: 600; padding: 6px 16px 6px 0; vertical-align: top; width: 9em; }
+  table.meta td { padding: 6px 0; }
+  ol.principles { margin: 0; padding-left: 1.4em; }
+  ol.principles li { margin: 6px 0; }
+  ol.principles b { display: block; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+  .levels div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--muted); }
+  .legend span::before { content: ""; display: inline-block; width: 22px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+  .no { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .level { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; margin-right: 8px; color: #fff; vertical-align: 1px; background: var(--lc, #57606a); white-space: nowrap; }
+  .ver { font-weight: 400; color: var(--muted); font-size: 13px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+  .url { font-size: 13px; word-break: break-all; color: var(--head); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+  code { font: 13px ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .wires path { fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; }
