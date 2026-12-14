@@ -1,0 +1,5 @@
+# 総称	CodeCommit側のフォルダ（ルートからの相対パス）	GitLab側のフォルダ（ルートからの相対パス）	備考
+# 区切りはタブ。# で始まる行はコメント。総称は英小文字推奨（日本語も可）。
+front	CodeCommit/repo-front	GitLab/repo-front	フロントエンド（Vue）
+back	CodeCommit/repo-back	GitLab/repo-back	バックエンド（Spring Boot）
+batch	CodeCommit/repo-batch	GitLab/repo-batch	バッチ

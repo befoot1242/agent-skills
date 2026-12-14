@@ -14,6 +14,12 @@
 | [pinia-store-state-design](skills/pinia-store-state-design/SKILL.md) | Piniaの画面操作別状態管理を簡潔な設計書に整理 |
 | [pinia-store-state-design-v2](skills/pinia-store-state-design-v2/SKILL.md) | ストア定義・画面操作・参照・状態遷移・テスト状況を含む詳細設計書を作成 |
 | [pinia-store-usage-survey-v2](skills/pinia-store-usage-survey-v2/SKILL.md) | 画面操作ごとのPinia参照・更新を調査し、レポートとCSVを作成 |
+| [codecommit-gitlab-workspace-init](skills/codecommit-gitlab-workspace-init/SKILL.md) | CodeCommit/GitLab 並行管理ワークスペースに AGENTS.md と共通スクリプト（tools/）を配置・更新 |
+| [codecommit-mfa-session](skills/codecommit-mfa-session/SKILL.md) | CodeCommit の MFA 認証を利用者に依頼し、取得した一時認証情報をエージェントが引き継ぐ |
+| [gitlab-to-codecommit-sync](skills/gitlab-to-codecommit-sync/SKILL.md) | GitLab の指定ブランチの最新内容を CodeCommit の指定ブランチに物理反映 |
+| [branch-revert-replace](skills/branch-revert-replace/SKILL.md) | 指定ブランチの内容で置き換え先ブランチを置き換えるための revert ブランチを作成・検証 |
+
+CodeCommit/GitLab 系の4スキルは組で使います。先に `codecommit-gitlab-workspace-init` でワークスペースに `tools/` を配置してから、ほかの3つを使います。
 
 ## インストール
 
