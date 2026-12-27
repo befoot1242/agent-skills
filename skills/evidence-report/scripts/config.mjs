@@ -21,7 +21,16 @@ export async function loadConfig(path) {
       ids.add(ev.id);
     }
   }
-  const slug = cfg.slug ?? 'evidence';
+  // The report must answer the question and point at the rules that back the answer.
+  if (!(cfg.answer ?? cfg.conclusion)) throw new Error(`${path}: "answer"（調査事項への回答）がありません`);
+  if (!cfg.basis?.length) throw new Error(`${path}: "basis"（回答を支えるルール番号の配列）が空です`);
+  const nos = new Set(cfg.rules.map(r => r.no));
+  for (const no of cfg.basis) if (!nos.has(no)) throw new Error(`${path}: basis のルール番号 ${no} が rules にありません`);
+  for (const f of cfg.findings ?? []) {
+    for (const no of (typeof f === 'string' ? [] : f.rules ?? [])) {
+      if (!nos.has(no)) throw new Error(`${path}: findings "${f.title}" の rules にあるルール番号 ${no} が rules にありません`);
+    }
+  }
   return {
     cfg,
     dir,
@@ -29,9 +38,6 @@ export async function loadConfig(path) {
     paths: {
       captures: resolve(dir, cfg.capturesFile ?? 'captures.json'),
       img: resolve(dir, cfg.imgDir ?? 'img'),
-      imgRel: (cfg.imgDir ?? 'img').replace(/\\/g, '/').replace(/\/$/, ''),
-      rulesHtml: cfg.output?.rules ?? `${slug}-rules-evidence.html`,
-      pagesHtml: cfg.output?.pages ?? `${slug}-pages-evidence.html`,
     },
   };
 }

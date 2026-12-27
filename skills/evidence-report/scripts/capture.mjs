@@ -79,6 +79,8 @@ function measure({ anchor, phrases, from, contentSelector, versionPattern }) {
         line.x = Math.min(line.x, r.x); line.y = Math.min(line.y, r.y);
         line.w = x2 - line.x; line.h = y2 - line.y;
       }
+      // Pad each box a little so the drawn border sits outside the glyphs instead of on them.
+      for (const l of lines) { l.x -= 4; l.y -= 3; l.w += 8; l.h += 6; }
       hit = { phrase, rects: lines, block: docRect(block.getBoundingClientRect()) };
       break;
     }
@@ -93,8 +95,9 @@ function measure({ anchor, phrases, from, contentSelector, versionPattern }) {
   const top = (from === 'highlight' || !head ? Math.min(...found.map(f => f.block.y)) : head.y) - 20;
   const bottom = Math.max(...found.map(f => f.block.y + f.block.h)) + 20;
   const page = { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight };
-  const x0 = Math.max(0, content.left + scrollX - 24);
-  const clip = { x: x0, y: Math.max(0, top), width: Math.min(page.w - x0, content.width + 48), height: bottom - Math.max(0, top) };
+  // 40px left gutter: the box number badges are drawn there, outside the page text.
+  const x0 = Math.max(0, content.left + scrollX - 40);
+  const clip = { x: x0, y: Math.max(0, top), width: Math.min(page.w - x0, content.width + 64), height: bottom - Math.max(0, top) };
   const rel = r => ({ x: (r.x - clip.x) / clip.width, y: (r.y - clip.y) / clip.height, w: r.w / clip.width, h: r.h / clip.height });
   const relPage = r => ({ x: r.x / page.w, y: r.y / page.h, w: (r.w ?? r.width) / page.w, h: (r.h ?? r.height) / page.h });
   const vre = new RegExp(versionPattern, 'i');

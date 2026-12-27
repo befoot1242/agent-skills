@@ -1,12 +1,13 @@
+// Builds ONE self-contained HTML report (images inlined as data: URIs).
+// Usage: node build.mjs <evidence.config.json>
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
 
 const args = process.argv.slice(2);
-const inline = args.includes('--inline');
 const configArg = args.find(a => !a.startsWith('--'));
-const { cfg, dir, capture, paths } = await loadConfig(configArg);
+const { cfg, dir, paths } = await loadConfig(configArg);
 
 if (!existsSync(paths.captures)) throw new Error(`${paths.captures} not found; run capture.mjs first`);
 const captures = JSON.parse(readFileSync(paths.captures, 'utf8'));
@@ -17,7 +18,6 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const pct = n => `${(n * 100).toFixed(3)}%`;
 const slug = cfg.slug ?? 'evidence-report';
 const reportFile = cfg.output?.report ?? `${slug}-report.html`;
-const inlineFile = cfg.output?.inline ?? `${slug}-report-inline.html`;
 
 const levels = cfg.levels ?? [
   { name: '必須', color: '#c62828' },
@@ -25,6 +25,7 @@ const levels = cfg.levels ?? [
   { name: 'チーム判断', color: '#6a1b9a' },
 ];
 const levelMap = Object.fromEntries(levels.map(x => [x.name, x]));
+const ruleByNo = Object.fromEntries(cfg.rules.map(r => [r.no, r]));
 
 function sourceName(url) {
   for (const s of cfg.sources ?? []) if (url.startsWith(s.match)) return s.name;
@@ -34,11 +35,25 @@ function sourceName(url) {
 function imageSrc(file) {
   const p = join(paths.img, file);
   if (!existsSync(p)) throw new Error(`image missing: ${p}`);
-  if (inline) {
-    const mime = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
-    return `data:${mime};base64,${readFileSync(p).toString('base64')}`;
-  }
-  return `${paths.imgRel}/${file}`;
+  const mime = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+  return `data:${mime};base64,${readFileSync(p).toString('base64')}`;
+}
+
+function ruleRefItem(no) {
+  const rule = ruleByNo[no];
+  return `<li><a href="#rule-${esc(no)}"><span class="rule-badge">${esc(no)}</span>${esc(rule?.title ?? '')}</a></li>`;
+}
+
+// The report opens with: the question investigated, the answer to it, and links to the rules that back the answer.
+function answerHtml() {
+  const answer = cfg.answer ?? cfg.conclusion ?? '';
+  const basis = cfg.basis ?? [];
+  return `
+  <section class="panel answer">
+    ${cfg.question ? `<div class="qa"><span class="qa-label">調査事項</span><p class="question-text">${esc(cfg.question)}</p></div>` : ''}
+    <div class="qa"><span class="qa-label qa-label-answer">回答</span><p class="answer-text">${esc(answer)}</p></div>
+    ${basis.length ? `<div class="basis"><b>この回答の根拠（公式ドキュメントのキャプチャへ）</b><ul>${basis.map(ruleRefItem).join('')}</ul></div>` : ''}
+  </section>`;
 }
 
 function findingsHtml() {
@@ -46,10 +61,10 @@ function findingsHtml() {
   if (!findings.length) return '';
   return `
   <section class="panel findings">
-    <h2>調査結果</h2>
+    <h2>調査で確認できた事実</h2>
     <ol>${findings.map(f => typeof f === 'string'
       ? `<li>${esc(f)}</li>`
-      : `<li><b>${esc(f.title)}</b><p>${esc(f.body)}</p></li>`).join('')}</ol>
+      : `<li><b>${esc(f.title)}</b>${(f.rules ?? []).map(no => ` <a class="rule-badge" href="#rule-${esc(no)}">${esc(no)}</a>`).join('')}<p>${esc(f.body)}</p></li>`).join('')}</ol>
   </section>`;
 }
 
@@ -99,7 +114,7 @@ function evidenceHtml(rule, ev) {
     </div>`).join('');
   const headingBox = c.headingBox ? `
     <div class="heading-box" style="left:${pct(c.headingBox.x)};top:${pct(c.headingBox.y)};width:${pct(c.headingBox.w)};height:${pct(c.headingBox.h)}">
-      見出し「${esc(c.heading)}」
+      <span class="heading-label">見出し「${esc(c.heading)}」</span>
     </div>` : '';
 
   return `
@@ -200,12 +215,12 @@ function documentHtml(doc, index) {
 
 const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../assets/style.css'), 'utf8');
 const nCaptures = cfg.rules.reduce((n, r) => n + r.evidence.length, 0);
-const nPages = collectDocuments().length;
 const nHighlights = cfg.rules.reduce((n, r) => n + r.evidence.reduce((m, ev) => m + ev.highlights.length, 0), 0);
 
 const tocRules = cfg.rules.map(r => `
   <li><a href="#rule-${esc(r.no)}"><span class="rule-badge">${esc(r.no)}</span>${esc(r.title)}</a></li>`).join('');
 const docs = collectDocuments();
+const nPages = docs.length;
 const tocDocs = docs.map((d, i) => `
   <li><a href="#document-${i + 1}">${esc(d.title)}</a><span class="refsec">${esc(sourceName(d.url))}</span></li>`).join('');
 
@@ -227,19 +242,16 @@ const html = `<!doctype html>
   <h1>${esc(cfg.title)}</h1>
   ${cfg.lead ? `<p class="lead">${esc(cfg.lead)}</p>` : ''}
 
-  <section class="panel conclusion">
-    <h2>結論</h2>
-    <p>${esc(cfg.conclusion ?? '')}</p>
-  </section>
+  ${answerHtml()}
   ${findingsHtml()}
   ${limitsHtml()}
   ${levelsHtml()}
   ${linksHtml}
 
   <section class="panel record">
-    <h2>調査記録</h2>
+    <h2>収録内容</h2>
     <table class="meta">
-      <tr><th>調査対象</th><td>${nCaptures} 件の根拠、${nHighlights} 個の原文、${nPages} ページ</td></tr>
+      <tr><th>収録</th><td>${nCaptures} 件の根拠、${nHighlights} 個の原文、${nPages} ページ</td></tr>
       <tr><th>保存日</th><td>${esc(cfg.retrieved ?? '')}</td></tr>
     </table>
   </section>
@@ -254,9 +266,9 @@ const html = `<!doctype html>
   </section>
   <section class="panel legend">
     <h2>図の見方</h2>
-    <div><span class="legend-box">赤い枠</span> 根拠文の位置</div>
-    <div><span class="legend-heading">青い帯</span> 根拠が属する見出し</div>
-    <div><span class="rule-badge">A-1</span> ルール番号と吹き出しの対応</div>
+    <div><span class="legend-box">赤い枠</span> 根拠文の位置。枠の左にある番号が右側の吹き出しの番号と対応する</div>
+    <div><span class="legend-heading">青い帯</span> 根拠が属する見出し。名前は帯の上のラベルに表示する</div>
+    <div><span class="rule-badge">A-1</span> ルール番号。回答・事実・ページ一覧からこの番号で根拠へ飛べる</div>
   </section>
 </main>
 
@@ -279,7 +291,7 @@ const html = `<!doctype html>
 </html>`;
 
 mkdirSync(resolve(dir), { recursive: true });
-const reportOut = resolve(dir, inline ? inlineFile : reportFile);
+const reportOut = resolve(dir, reportFile);
 writeFileSync(reportOut, html);
-console.log(`wrote ${reportOut}`);
-console.log(`${cfg.rules.length} rules, ${nCaptures} captures, ${nPages} pages, ${nHighlights} highlights${inline ? ', images inlined' : ''}`);
+console.log(`wrote ${reportOut} (single self-contained HTML)`);
+console.log(`${cfg.rules.length} rules, ${nCaptures} captures, ${nPages} pages, ${nHighlights} highlights`);

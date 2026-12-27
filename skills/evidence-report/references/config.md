@@ -7,18 +7,18 @@
 | `title` | ○ | レポートのタイトル |
 | `lead` |  | 冒頭の調査目的・リード文 |
 | `retrieved` |  | 調査・保存日 |
-| `findings` |  | 調査結果。文字列配列、または `{title, body}` 配列 |
-| `conclusion` |  | 冒頭に載せる結論 |
+| `question` |  | 調査事項。調査対象への問いを1文で書く（回答パネルに表示） |
+| `answer` | ○ | 調査事項への回答。問いに言い切りで答える1〜2文（旧 `conclusion` も可） |
+| `basis` | ○ | 回答を支えるルール番号の配列。1件以上。回答パネルから各ルールへリンクされる |
+| `findings` |  | 調査で確認できた事実。文字列配列、または `{title, body, rules}` 配列。`rules` は事実を支えるルール番号 |
 | `limits` |  | 調査範囲・制約 |
 | `links` |  | ルール集や調査記録へのリンク配列 |
 | `levels` |  | 区分と説明・色 |
-| `principles` |  | 基本方針 |
 | `sources` |  | URL前方一致と表示名 |
 | `capture` |  | 幅・テーマ・待機時間・本文セレクタ |
 | `rules` | ○ | ルール配列 |
 | `slug` |  | ファイル名の接頭辞。既定 `evidence-report` |
-| `output.report` |  | 通常版HTML名 |
-| `output.inline` |  | 埋め込み版HTML名 |
+| `output.report` |  | 出力HTML名。既定 `<slug>-report.html`。画像埋め込みの単一HTMLが1つだけ生成される |
 
 ## rules[]
 
