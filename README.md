@@ -18,6 +18,9 @@
 | [codecommit-mfa-session](skills/codecommit-mfa-session/SKILL.md) | CodeCommit の MFA 認証を利用者に依頼し、取得した一時認証情報をエージェントが引き継ぐ |
 | [gitlab-to-codecommit-sync](skills/gitlab-to-codecommit-sync/SKILL.md) | GitLab の指定ブランチの最新内容を CodeCommit の指定ブランチに物理反映 |
 | [branch-revert-replace](skills/branch-revert-replace/SKILL.md) | 指定ブランチの内容で置き換え先ブランチを置き換えるための revert ブランチを作成・検証 |
+| [evidence-capture](skills/evidence-capture/SKILL.md) | 公式ドキュメントをヘッドレスブラウザで撮影し、ルール単位とドキュメント単位の根拠資料を作成 |
+| [evidence-html](skills/evidence-html/SKILL.md) | 調査ルールと公式原稿・キャプチャを印付きの単一HTMLにまとめる |
+| [evidence-report](skills/evidence-report/SKILL.md) | 調査結果と結論を冒頭に示し、公式ドキュメントの根拠をキャプチャ枠・吹き出しで示すHTMLレポートを作成 |
 
 CodeCommit/GitLab 系の4スキルは組で使います。先に `codecommit-gitlab-workspace-init` でワークスペースに `tools/` を配置してから、ほかの3つを使います。
 

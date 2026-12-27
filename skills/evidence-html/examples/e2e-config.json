@@ -1,0 +1,759 @@
+{
+  "title": "E2E テスト設計 根拠集",
+  "lead": "E2E テストのコードを保守しやすく読みやすくするために、公式ドキュメントなどで提唱されている内容を E1〜E13 に整理しました。根拠となるページを保存し、該当する記述に印を付けています。「根拠の場所」のリンクを開くと、保存したページの該当箇所に飛びます。",
+  "retrieved": "2026-12-07",
+  "srcRoot": "src",
+  "capsDir": "caps",
+  "ruleColumnTitle": "提唱されている内容",
+  "layerLabel": "適用する層",
+  "kinds": {
+    "rec": {
+      "label": "推奨",
+      "class": "rec"
+    },
+    "opt": {
+      "label": "選択肢（流派あり）",
+      "class": "opt"
+    },
+    "cond": {
+      "label": "条件付き",
+      "class": "opt"
+    }
+  },
+  "repos": {
+    "playwright": {
+      "name": "microsoft/playwright",
+      "branch": "main",
+      "commit": "2cfa0bc6777a4b385a39d02c398738c850f03602",
+      "dir": "playwright"
+    },
+    "selenium": {
+      "name": "SeleniumHQ/seleniumhq.github.io",
+      "branch": "trunk",
+      "commit": "75308d4e32ebe2ff63f903a2e99835b49ec1a192",
+      "dir": "selenium"
+    }
+  },
+  "rules": [
+    {
+      "id": "E1",
+      "layer": "pages/",
+      "kind": "rec",
+      "text": "画面の操作とロケータは Page Object にまとめ、テストコードから分離する"
+    },
+    {
+      "id": "E2",
+      "layer": "pages/・components/",
+      "kind": "rec",
+      "text": "Page Object は画面全体に限らず、意味のある部品単位（Page Component Object）でも作る"
+    },
+    {
+      "id": "E3",
+      "layer": "fixtures/",
+      "kind": "rec",
+      "text": "Page Object は fixture としてテストに注入する"
+    },
+    {
+      "id": "E4",
+      "layer": "fixtures/",
+      "kind": "rec",
+      "text": "準備と後片付けは before/after フックではなく fixture にまとめる"
+    },
+    {
+      "id": "E5",
+      "layer": "tests/・pages/",
+      "kind": "rec",
+      "text": "検証（アサーション）はテスト側に書く。Page Object 内の検証は画面の読み込み確認だけにする"
+    },
+    {
+      "id": "E6",
+      "layer": "tests/",
+      "kind": "opt",
+      "text": "どの画面部品をどの順に使うか（画面遷移）は、テスト（シナリオ）側で制御してよい"
+    },
+    {
+      "id": "E7",
+      "layer": "flows/",
+      "kind": "rec",
+      "text": "業務の言葉で書く層（DSL・Task）を Page Object の上に重ねる"
+    },
+    {
+      "id": "E8",
+      "layer": "auth.setup.ts",
+      "kind": "rec",
+      "text": "ログインは setup project で一度だけ行い、保存した認証状態を各テストで再利用する"
+    },
+    {
+      "id": "E9",
+      "layer": "auth.setup.ts",
+      "kind": "rec",
+      "text": "保存した認証状態のファイルはリポジトリに入れない（.gitignore に追加する）"
+    },
+    {
+      "id": "E10",
+      "layer": "auth.setup.ts",
+      "kind": "cond",
+      "text": "認証情報を sessionStorage に持つアプリでは、その保存と復元を自前で実装する"
+    },
+    {
+      "id": "E11",
+      "layer": "tests/",
+      "kind": "rec",
+      "text": "実装の詳細ではなく、ユーザーに見える振る舞いを検証する。テスト同士は独立させる"
+    },
+    {
+      "id": "E12",
+      "layer": "pages/",
+      "kind": "rec",
+      "text": "ロケータは CSS や XPath ではなく、ロール・ラベルなどユーザーに見える属性で書く"
+    },
+    {
+      "id": "E13",
+      "layer": "tests/",
+      "kind": "rec",
+      "text": "アサーションは、条件が満たされるまで自動で待つ web-first assertion を使う"
+    }
+  ],
+  "pages": [
+    {
+      "key": "playwright-pom",
+      "type": "markdown",
+      "repo": "playwright",
+      "file": "docs/src/pom.md",
+      "title": "Playwright: Page object models",
+      "org": "Microsoft（Playwright 公式）",
+      "url": "https://playwright.dev/docs/pom",
+      "preprocess": {
+        "langsSections": "js",
+        "removeLines": [
+          "^\\* since:"
+        ],
+        "stripJsxTags": [
+          "Tabs",
+          "TabItem"
+        ],
+        "keepFenceLangs": [
+          "js",
+          "ts",
+          "bash",
+          "sh",
+          "txt",
+          "html",
+          "json",
+          ""
+        ],
+        "dropFenceInfo": "tab=js-library|tab=bash-batch|tab=bash-powershell",
+        "replace": [
+          [
+            "\\[`(?:method|option|event|property|class|param): ([^`]+)`\\]",
+            "`$1`"
+          ]
+        ]
+      },
+      "links": {
+        "base": "https://playwright.dev/docs/",
+        "prefixMap": {
+          "/api/": "/docs/api/"
+        },
+        "stripSuffix": [
+          "-js.md",
+          ".md"
+        ]
+      },
+      "shots": [
+        "01_pw_pom.jpg"
+      ],
+      "marks": [
+        {
+          "line": 8,
+          "rules": [
+            "E1"
+          ],
+          "note": "POM は大規模なテストを書きやすく保守しやすくする構成方法の一つであることの根拠",
+          "phrases": [
+            "Page object models are one such approach to structure your test suite."
+          ]
+        },
+        {
+          "line": 10,
+          "rules": [
+            "E2"
+          ],
+          "note": "Page Object はアプリの「一部分」を表すものであることの根拠",
+          "phrases": [
+            "A page object represents a part of your web application."
+          ]
+        },
+        {
+          "line": 12,
+          "rules": [
+            "E1"
+          ],
+          "note": "セレクタを1か所に集め、書きやすさと保守性を上げることの根拠",
+          "phrases": [
+            "<strong>simplify authoring</strong>",
+            "<strong>simplify maintenance</strong>",
+            "capturing element selectors in one place"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "playwright-fixtures",
+      "type": "markdown",
+      "repo": "playwright",
+      "file": "docs/src/test-fixtures-js.md",
+      "title": "Playwright: Fixtures",
+      "org": "Microsoft（Playwright 公式）",
+      "url": "https://playwright.dev/docs/test-fixtures",
+      "preprocess": {
+        "langsSections": "js",
+        "removeLines": [
+          "^\\* since:"
+        ],
+        "stripJsxTags": [
+          "Tabs",
+          "TabItem"
+        ],
+        "keepFenceLangs": [
+          "js",
+          "ts",
+          "bash",
+          "sh",
+          "txt",
+          "html",
+          "json",
+          ""
+        ],
+        "dropFenceInfo": "tab=js-library|tab=bash-batch|tab=bash-powershell",
+        "replace": [
+          [
+            "\\[`(?:method|option|event|property|class|param): ([^`]+)`\\]",
+            "`$1`"
+          ]
+        ]
+      },
+      "links": {
+        "base": "https://playwright.dev/docs/",
+        "prefixMap": {
+          "/api/": "/docs/api/"
+        },
+        "stripSuffix": [
+          "-js.md",
+          ".md"
+        ]
+      },
+      "shots": [
+        "02_pw_fixtures_adv.jpg",
+        "03_pw_fixtures_pom.jpg"
+      ],
+      "marks": [
+        {
+          "line": 118,
+          "type": "list",
+          "rules": [
+            "E4"
+          ],
+          "note": "fixture が before/after フックより優れている点（準備と後片付けの集約、再利用、必要分だけ準備など）の根拠",
+          "phrases": [
+            "<strong>encapsulate</strong>",
+            "<strong>reusable</strong>",
+            "<strong>on-demand</strong>",
+            "<strong>composable</strong>"
+          ]
+        },
+        {
+          "line": 198,
+          "rules": [
+            "E3"
+          ],
+          "note": "Page Object Model に従った fixture を作る、という公式の例であることの根拠",
+          "phrases": [
+            "Below we create two fixtures <code>todoPage</code> and <code>settingsPage</code>"
+          ]
+        },
+        {
+          "line": 272,
+          "type": "code",
+          "rules": [
+            "E3"
+          ],
+          "note": "コード例：test.extend() で Page Object を生成して use() でテストに渡す",
+          "codeMatch": "base\\.extend|todoPage: async|settingsPage: async|await use\\("
+        }
+      ]
+    },
+    {
+      "key": "playwright-auth",
+      "type": "markdown",
+      "repo": "playwright",
+      "file": "docs/src/auth.md",
+      "title": "Playwright: Authentication",
+      "org": "Microsoft（Playwright 公式）",
+      "url": "https://playwright.dev/docs/auth",
+      "preprocess": {
+        "langsSections": "js",
+        "removeLines": [
+          "^\\* since:"
+        ],
+        "stripJsxTags": [
+          "Tabs",
+          "TabItem"
+        ],
+        "keepFenceLangs": [
+          "js",
+          "ts",
+          "bash",
+          "sh",
+          "txt",
+          "html",
+          "json",
+          ""
+        ],
+        "dropFenceInfo": "tab=js-library|tab=bash-batch|tab=bash-powershell",
+        "replace": [
+          [
+            "\\[`(?:method|option|event|property|class|param): ([^`]+)`\\]",
+            "`$1`"
+          ]
+        ]
+      },
+      "links": {
+        "base": "https://playwright.dev/docs/",
+        "prefixMap": {
+          "/api/": "/docs/api/"
+        },
+        "stripSuffix": [
+          "-js.md",
+          ".md"
+        ]
+      },
+      "shots": [
+        "04_pw_auth_basic.jpg",
+        "05_pw_auth_session.jpg"
+      ],
+      "marks": [
+        {
+          "line": 14,
+          "rules": [
+            "E9"
+          ],
+          "note": "認証状態の保存先を .gitignore に追加することの根拠",
+          "phrases": [
+            "add it to your <code>.gitignore</code>"
+          ]
+        },
+        {
+          "line": 17,
+          "rules": [
+            "E9"
+          ],
+          "note": "状態ファイルにはなりすましに使える Cookie 等が含まれ、リポジトリに入れないよう強く求めていることの根拠",
+          "phrases": [
+            "We strongly discourage checking them into private or public repositories."
+          ]
+        },
+        {
+          "line": 40,
+          "rules": [
+            "E8"
+          ],
+          "note": "setup project で一度だけ認証し、保存した状態を再利用するのが推奨であることの根拠",
+          "phrases": [
+            "<strong>recommended</strong>",
+            "Authenticate once in the <strong>setup project</strong>"
+          ]
+        },
+        {
+          "line": 87,
+          "type": "code",
+          "rules": [
+            "E8"
+          ],
+          "note": "コード例：setup project と、それに依存して保存済みの状態を読み込む設定",
+          "codeMatch": "testMatch|storageState:|dependencies:"
+        },
+        {
+          "line": 595,
+          "rules": [
+            "E10"
+          ],
+          "note": "sessionStorage はページ読み込みをまたいで保持されず、保存する API もないことの根拠",
+          "phrases": [
+            "is not persisted across page loads",
+            "Playwright does not provide API to persist session storage"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "playwright-best-practices",
+      "type": "markdown",
+      "repo": "playwright",
+      "file": "docs/src/best-practices-js.md",
+      "title": "Playwright: Best Practices",
+      "org": "Microsoft（Playwright 公式）",
+      "url": "https://playwright.dev/docs/best-practices",
+      "preprocess": {
+        "langsSections": "js",
+        "removeLines": [
+          "^\\* since:"
+        ],
+        "stripJsxTags": [
+          "Tabs",
+          "TabItem"
+        ],
+        "keepFenceLangs": [
+          "js",
+          "ts",
+          "bash",
+          "sh",
+          "txt",
+          "html",
+          "json",
+          ""
+        ],
+        "dropFenceInfo": "tab=js-library|tab=bash-batch|tab=bash-powershell",
+        "replace": [
+          [
+            "\\[`(?:method|option|event|property|class|param): ([^`]+)`\\]",
+            "`$1`"
+          ]
+        ]
+      },
+      "links": {
+        "base": "https://playwright.dev/docs/",
+        "prefixMap": {
+          "/api/": "/docs/api/"
+        },
+        "stripSuffix": [
+          "-js.md",
+          ".md"
+        ]
+      },
+      "shots": [
+        "06_pw_bp_philosophy.jpg",
+        "07_pw_bp_locators.jpg",
+        "08_pw_bp_assert.jpg"
+      ],
+      "marks": [
+        {
+          "line": 14,
+          "rules": [
+            "E11"
+          ],
+          "note": "実装の詳細に頼らず、ユーザーが見て操作するものを検証することの根拠",
+          "phrases": [
+            "avoid relying on implementation details"
+          ]
+        },
+        {
+          "line": 18,
+          "rules": [
+            "E11"
+          ],
+          "note": "各テストを互いに独立させることの根拠",
+          "phrases": [
+            "Each test should be completely isolated from another test"
+          ]
+        },
+        {
+          "line": 66,
+          "rules": [
+            "E12"
+          ],
+          "note": "ユーザーに見える属性と明示的な契約を優先することの根拠",
+          "phrases": [
+            "we recommend prioritizing user-facing attributes and explicit contracts"
+          ]
+        },
+        {
+          "line": 98,
+          "type": "code",
+          "rules": [
+            "E12"
+          ],
+          "note": "悪い例：CSS クラスに依存したロケータ",
+          "codeMatch": "buttonIcon"
+        },
+        {
+          "line": 101,
+          "rules": [
+            "E12"
+          ],
+          "note": "DOM の変化に強いロケータを使うことの根拠",
+          "phrases": [
+            "Use locators that are resilient to changes in the DOM."
+          ]
+        },
+        {
+          "line": 105,
+          "type": "code",
+          "rules": [
+            "E12"
+          ],
+          "note": "良い例：getByRole によるロケータ",
+          "codeMatch": "getByRole"
+        },
+        {
+          "line": 164,
+          "rules": [
+            "E13"
+          ],
+          "note": "web-first assertion は条件が満たされるまで待つことの根拠",
+          "phrases": [
+            "Playwright will wait until the expected condition is met"
+          ]
+        },
+        {
+          "line": 168,
+          "type": "code",
+          "rules": [
+            "E13"
+          ],
+          "note": "良い例（expect の中で await）と悪い例（isVisible の結果を検証）",
+          "codeMatch": "toBeVisible\\(\\);|isVisible\\(\\)\\)"
+        }
+      ]
+    },
+    {
+      "key": "selenium-page-object-models",
+      "type": "markdown",
+      "repo": "selenium",
+      "file": "website_and_docs/content/documentation/test_practices/encouraged/page_object_models.en.md",
+      "title": "Selenium: Page object models",
+      "org": "Selenium 公式",
+      "url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/",
+      "preprocess": {
+        "dropFenceLangs": [
+          "java",
+          "py",
+          "python",
+          "csharp",
+          "cs",
+          "ruby",
+          "rb",
+          "kotlin",
+          "kt"
+        ]
+      },
+      "links": {
+        "base": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/"
+      },
+      "shots": [
+        "09_se_overview.jpg",
+        "10_se_assert_component.jpg"
+      ],
+      "marks": [
+        {
+          "line": 25,
+          "rules": [
+            "E1"
+          ],
+          "note": "UI 変更時の修正が1か所で済むことの根拠",
+          "phrases": [
+            "the fix needs only to be applied in one place."
+          ]
+        },
+        {
+          "line": 41,
+          "type": "list",
+          "rules": [
+            "E1"
+          ],
+          "note": "テストコードと画面固有のコード（ロケータ等）をきれいに分離できることの根拠",
+          "phrases": [
+            "There is a clean separation between the test code and page-specific code"
+          ]
+        },
+        {
+          "line": 197,
+          "rules": [
+            "E5"
+          ],
+          "note": "Page Object 自身は検証を行わず、検証はテストコードに書くことの根拠",
+          "phrases": [
+            "Page objects themselves should never make verifications or assertions."
+          ]
+        },
+        {
+          "line": 203,
+          "rules": [
+            "E5"
+          ],
+          "note": "唯一の例外は、画面が正しく読み込まれたかの確認であることの根拠",
+          "phrases": [
+            "There is one, single, verification which can, and should, be within the page"
+          ]
+        },
+        {
+          "line": 212,
+          "rules": [
+            "E2"
+          ],
+          "note": "Page Object は画面全体を表す必要はないことの根拠（Fowler の panel object に言及）",
+          "phrases": [
+            "A page object does not necessarily need to represent all the parts of a"
+          ]
+        },
+        {
+          "line": 215,
+          "rules": [
+            "E2"
+          ],
+          "note": "画面の一部分を表す Page Component Object を作り、Page Object に組み込めることの根拠",
+          "phrases": [
+            "<strong>can be included in page objects</strong>"
+          ]
+        },
+        {
+          "line": 382,
+          "rules": [
+            "E6"
+          ],
+          "note": "【反対側の考え方】Page Object のメソッドが遷移先の Page Object を返す方式。E6 はこれとの選択になる",
+          "phrases": [
+            "<strong>methods on the Page Object may return another Page Object, another Page Component Object, or even itself (this)</strong>"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "fowler-pageobject",
+      "type": "shots",
+      "title": "Martin Fowler: PageObject（2013-09-10）",
+      "org": "Martin Fowler（Thoughtworks）",
+      "url": "https://martinfowler.com/bliki/PageObject.html",
+      "why": "記事本文は著作物のため複製せず、公式サイトの画面キャプチャに根拠箇所の枠を重ねて保存しています。",
+      "shots": [
+        {
+          "img": "11_fowler_main.jpg",
+          "cap": "本文：部品単位で作る話とアサーションの議論",
+          "boxes": [
+            {
+              "box": [
+                6,
+                30,
+                530,
+                172
+              ],
+              "rules": [
+                "E2"
+              ],
+              "note": "「page」という名前だが、通常はページごとではなく画面内の意味のある部品ごとに作ることの根拠"
+            },
+            {
+              "box": [
+                6,
+                256,
+                530,
+                542
+              ],
+              "rules": [
+                "E5"
+              ],
+              "note": "アサーションを入れるかは意見が分かれるが、Fowler は入れない派で、検証はテスト側の責任とすることの根拠"
+            }
+          ]
+        },
+        {
+          "img": "12_fowler_dsl.jpg",
+          "cap": "本文：DSL を Page Object の上に重ねる話",
+          "boxes": [
+            {
+              "box": [
+                6,
+                256,
+                530,
+                336
+              ],
+              "rules": [
+                "E7"
+              ],
+              "note": "Cucumber などの DSL を使うなら、DSL を Page Object の上に重ね、DSL の文を Page Object の呼び出しに変換するのがよいことの根拠"
+            }
+          ]
+        },
+        {
+          "img": "13_fowler_notes.jpg",
+          "cap": "注1〜3",
+          "boxes": [
+            {
+              "box": [
+                6,
+                318,
+                530,
+                370
+              ],
+              "rules": [
+                "E2"
+              ],
+              "note": "注1：「panel object」の方が名前として適切だという補足"
+            },
+            {
+              "box": [
+                6,
+                376,
+                530,
+                490
+              ],
+              "rules": [
+                "E6"
+              ],
+              "note": "注2：Page Object は汎用的なブラウザの文脈を返し、どの Page Object を使うかはテストの流れに応じてテスト側が決める流派があることの根拠（条件分岐のある流れで特に好まれる）"
+            },
+            {
+              "box": [
+                6,
+                496,
+                530,
+                546
+              ],
+              "rules": [
+                "E5"
+              ],
+              "note": "注3：画面の不変条件を確かめる程度のアサーションなら、アサーションを入れない派でも許容することの根拠"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "serenity-screenplay",
+      "type": "shots",
+      "title": "Serenity/JS: Screenplay Pattern",
+      "org": "Serenity/JS",
+      "url": "https://serenity-js.org/handbook/design/screenplay-pattern/",
+      "why": "ドキュメントのライセンス（CC BY-NC-SA 4.0）を考慮して本文は複製せず、公式サイトの画面キャプチャに根拠箇所の枠を重ねて保存しています。",
+      "shots": [
+        {
+          "img": "14_screenplay.jpg",
+          "cap": "The five elements of the Screenplay Pattern",
+          "boxes": [
+            {
+              "box": [
+                242,
+                388,
+                640,
+                600
+              ],
+              "top": true,
+              "rules": [
+                "E7"
+              ],
+              "note": "Actor・Ability・Interaction・Task・Question に分け、業務フローの意味ある一歩を Task として表すことの根拠"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "<b>Playwright・Selenium</b>：公式サイトの元原稿（公式リポジトリ内の Markdown）を HTML に変換しました。本文の英文は公式サイトと同じ原稿です。Playwright の原稿は多言語版を兼ねているため、JavaScript/TypeScript 版のサイトに載る部分だけを残し、Java・Python・C# 向けの節とコード例は除いています。Selenium のページも Java のコード例は除いています。",
+    "<b>原稿の版</b>：Playwright は microsoft/playwright の main ブランチ コミット <code>2cfa0bc</code>、Selenium は SeleniumHQ/seleniumhq.github.io の trunk ブランチ コミット <code>75308d4</code>。保存日 2026-12-07。",
+    "<b>Martin Fowler・Serenity/JS</b>：本文を複製できないため、公式サイトを 2026-12-07 にブラウザで表示して撮ったキャプチャに、根拠箇所の赤枠を重ねています。",
+    "原稿から生成したページにも、末尾に公式サイトでの表示のキャプチャを付けています（「参考：公式サイトでの表示」を開くと表示されます）。",
+    "E6 は流派が分かれる内容です。Selenium は「遷移先の Page Object を返す」方式を勧めており、その記述も反対側の考え方として印を付けています。",
+    "1つのHTMLファイルで完結しています（キャプチャ画像は埋め込み済み）。ただし Playwright の原稿に含まれる説明用の画像 8 点は外部参照のため、オンライン時のみ表示されます。"
+  ]
+}

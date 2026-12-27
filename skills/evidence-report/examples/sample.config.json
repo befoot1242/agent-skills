@@ -1,0 +1,58 @@
+{
+  "title": "フロントエンド実装調査レポート",
+  "slug": "frontend",
+  "lead": "ストア定義と公式ドキュメントを照合し、実装ルールの根拠を整理した調査。",
+  "retrieved": "2026-12-28",
+  "findings": [
+    {
+      "title": "公式に一意性が明記されている",
+      "body": "ストア名を一意にする要件は公式ドキュメントで説明されている。"
+    },
+    {
+      "title": "実装と公式の対応を確認できる",
+      "body": "ルールごとに公式ページの該当文へリンクできる。"
+    }
+  ],
+  "conclusion": "ストア識別子はアプリ内で一意にし、公式で定められた用途に合わせて定義する。",
+  "limits": [
+    "公式ドキュメントの記載を調査対象とする。",
+    "個人ブログや非公式記事は補足根拠にしない。"
+  ],
+  "levels": [
+    { "name": "必須", "desc": "公式が must / cannot などで定める内容。", "color": "#c62828" },
+    { "name": "推奨", "desc": "公式が should / recommended などで勧める内容。", "color": "#1565c0" },
+    { "name": "チーム判断", "desc": "公式が選択を委ねる内容。", "color": "#6a1b9a" }
+  ],
+  "sources": [
+    { "match": "https://pinia.vuejs.org/", "name": "Pinia 公式ドキュメント" }
+  ],
+  "capture": {
+    "width": 1280,
+    "scale": 2,
+    "theme": "light",
+    "localStorage": { "vitepress-theme-appearance": "light" },
+    "waitMs": 1500,
+    "contentSelector": ".vp-doc, article, main, body"
+  },
+  "rules": [
+    {
+      "no": "A-1",
+      "level": "必須",
+      "title": "defineStore() の第1引数の id はアプリ内で一意にする",
+      "summary": "ストアの識別と開発ツールとの接続に使う識別子である。",
+      "evidence": [
+        {
+          "id": "A-1-a",
+          "url": "https://pinia.vuejs.org/core-concepts/",
+          "anchor": "Defining-a-Store",
+          "highlights": [
+            {
+              "phrase": "it requires a unique name, passed as the first argument",
+              "note": "第1引数にはアプリ内で一意の名前が必要であることの根拠"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
